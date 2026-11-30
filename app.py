@@ -22,5 +22,5 @@ nav = st.navigation([
             icon="🚩", url_path="issues"),
     st.Page("views/levey_jennings.py", title="Levey-Jennings", icon="📈",
             url_path="levey-jennings"),
-])
+], position="top")    # top bar: stays visible when the sidebar is collapsed
 nav.run()
