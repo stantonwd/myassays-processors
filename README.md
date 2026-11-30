@@ -33,6 +33,20 @@ variable. Without either, `~/myassays_data` is used. "Save plate to records" in 
 sidebar adds a plate; saving the same plate again replaces it. These CSVs stand in
 for the SQL database until it exists.
 
+### Hosted, view-only copy (Streamlit Community Cloud)
+
+The hosted app can't see the laptop's Dropbox folder, so it reads a shared link:
+
+1. In Dropbox, share the data folder with "Anyone with the link can view" and copy
+   the link.
+2. In the Streamlit Cloud app: Settings → Secrets, add
+   `dropbox_url = "<the link>"` (and no `data_dir`).
+
+The hosted copy downloads the folder (refreshing every 5 minutes, or with "Refresh
+now" in the sidebar) and is **view-only**: saving, accepting/rejecting controls and
+Issues decisions are switched off there. Make changes in the app on the laptop; they
+reach the hosted copy through Dropbox.
+
 ## Pages
 
 - **Process plate**: upload one MyAssays export; tabs Curve, Samples, Controls; save

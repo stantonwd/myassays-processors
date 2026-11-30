@@ -10,7 +10,7 @@ from myassays_parser import (
     build_sample_output, build_control_output, make_control_plate_id,
     apply_control_expectations, plate_verdict, duplicate_runs, CONTROL_TOLERANCE)
 import records as rec
-from common import REC_DIR, load_db, load_collection, sidebar_data_info
+from common import REC_DIR, READ_ONLY, RO_HELP, load_db, load_collection, sidebar_data_info
 
 ICON = {"OK": "🟢 OK", "REVIEW": "🟡 Review", "FAIL": "🔴 Fail"}
 
@@ -280,10 +280,10 @@ with st.sidebar:
         results.to_excel(xw, sheet_name="Hormone results", index=False)
     st.download_button("Download this plate (.xlsx)", buf.getvalue(),
                        f"{plate_id}_results.xlsx", width="stretch")
-    blocked = bool(problems)
+    blocked = bool(problems) or READ_ONLY
     if st.button("Save plate to records", type="primary", width="stretch",
                  disabled=blocked, key=f"save_{fid}",
-                 help="Fix the warnings above first." if blocked else
+                 help=RO_HELP if READ_ONLY else "Fix the warnings above first." if blocked else
                  f"Writes to {REC_DIR}"):
         kept = rec.save_plate(plate_out, assays, ctrl_rec, results, REC_DIR)
         st.success(f"Saved {plate_id}: {len(assays)} sample runs, {len(ctrl_rec)} "

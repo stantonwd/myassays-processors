@@ -4,7 +4,9 @@ import pandas as pd
 import streamlit as st
 import records as rec
 from myassays_parser import BINDING_RANGE
-from common import REC_DIR, load_db, load_collection, sidebar_data_info
+from common import REC_DIR, READ_ONLY, RO_HELP, load_db, load_collection, sidebar_data_info
+
+RO = dict(disabled=True, help=RO_HELP) if READ_ONLY else {}
 
 st.title("🚩 Issues")
 db = load_db()
@@ -143,11 +145,11 @@ def detail(sid: str, h: str):
         rec.save_results([row], REC_DIR)
         done(f"{sid}: saved as {row['result_status']}")
 
-    if b[0].button("Save result from ticked reads", type="primary", key=f"s_{h}_{sid}"):
+    if b[0].button("Save result from ticked reads", type="primary", key=f"s_{h}_{sid}", **RO):
         save("reads")
-    if b[1].button("No result", key=f"n_{h}_{sid}"):
+    if b[1].button("No result", key=f"n_{h}_{sid}", **RO):
         save("no result")
-    if b[2].button("Not a study sample", key=f"x_{h}_{sid}"):
+    if b[2].button("Not a study sample", key=f"x_{h}_{sid}", **RO):
         save("not a study sample")
     b[3].caption("To rerun it instead, leave it here: it stays on this list until the "
                  "rerun plate is saved.")
@@ -174,16 +176,16 @@ if view in order:
         st.write(", ".join(picked["sample_id"]))
         all_review = (picked["result_status"] == "REVIEW").all()
         b = st.columns(3)
-        if not ss["initials"].strip():
+        if not ss["initials"].strip() and not READ_ONLY:
             st.warning("Enter your initials in the sidebar first.")
         else:
             out = None
-            if b[0].button("Not study samples", key="bulk_x"):
+            if b[0].button("Not study samples", key="bulk_x", **RO):
                 out = "not a study sample"
-            if b[1].button("No result", key="bulk_n"):
+            if b[1].button("No result", key="bulk_n", **RO):
                 out = "no result"
             if b[2].button("Accept single-run reviews as they are", key="bulk_a",
-                           disabled=not all_review,
+                           disabled=not all_review or READ_ONLY,
                            help="Only when every selected sample is a single run with "
                            "binding outside the window."):
                 out = "reads"
@@ -210,7 +212,7 @@ elif view == "Missing pg/g":
     st.dataframe(with_runs(miss)[["sample_id", "hormone", "result_status", "conc_x_dil",
                                   "plates", "notes"]],
                  hide_index=True, width="stretch")
-    if collection is not None and st.button(f"Recalculate pg/g from {coll_file.name}",
+    if collection is not None and st.button(f"Recalculate pg/g from {coll_file.name}", **RO,
                                             type="primary"):
         n = rec.refresh_pg_g(REC_DIR, collection)
         done(f"Recalculated; {n} result(s) gained a pg/g value")
@@ -226,7 +228,7 @@ else:  # Decided here
     rows = ev.selection.rows if ev else []
     if rows:
         r = d.iloc[rows[0]]
-        if st.button(f"Reopen {r['sample_id']} ({r['hormone']})"):
+        if st.button(f"Reopen {r['sample_id']} ({r['hormone']})", **RO):
             runs_s = rec.runs_of(assays, r["sample_id"], r["hormone"])
             rec.save_results([rec.auto_result(runs_s, collection)], REC_DIR)
             done(f"{r['sample_id']} reopened")
