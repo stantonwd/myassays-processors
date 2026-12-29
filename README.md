@@ -33,19 +33,33 @@ variable. Without either, `~/myassays_data` is used. "Save plate to records" in 
 sidebar adds a plate; saving the same plate again replaces it. These CSVs stand in
 for the SQL database until it exists.
 
-### Hosted, view-only copy (Streamlit Community Cloud)
+### Hosted copy (Streamlit Community Cloud)
 
-The hosted app can't see the laptop's Dropbox folder, so it reads a shared link:
+The hosted app runs from GitHub and can't see the laptop's Dropbox folder, so it
+reads and writes that folder through the Dropbox API. Everyone who opens it is
+**view-only** until they enter the edit password in the sidebar. One-time setup:
 
-1. In Dropbox, share the data folder with "Anyone with the link can view" and copy
-   the link.
-2. In the Streamlit Cloud app: Settings → Secrets, add
-   `dropbox_url = "<the link>"` (and no `data_dir`).
+1. At https://www.dropbox.com/developers/apps choose Create app → Scoped access →
+   Full Dropbox. (An "App folder" app can't see the existing data folder.) If a
+   university account needs admin approval for this, Dropbox says so here.
+2. On the app's Permissions tab tick `files.metadata.read`, `files.content.read` and
+   `files.content.write`, and click Submit.
+3. On the laptop run `.venv\Scripts\python dropbox_login.py` and follow the prompts
+   with the app key and secret from the Settings tab.
+4. Paste the lines it prints into Streamlit Cloud → Settings → Secrets (no
+   `data_dir`), then reboot the app.
 
-The hosted copy downloads the folder (refreshing every 5 minutes, or with "Refresh
-now" in the sidebar) and is **view-only**: saving, accepting/rejecting controls and
-Issues decisions are switched off there. Make changes in the app on the laptop; they
-reach the hosted copy through Dropbox.
+Those secrets can open the whole Dropbox account: never commit or share them. To
+cut off access, remove the app under Dropbox → Settings → Connected apps.
+
+Records refresh every 5 minutes, or with "Refresh now". If the records changed in
+Dropbox after a page loaded them, saving is refused and the page reloads them, so
+newer work isn't overwritten. The laptop app has no such check: let Dropbox finish
+syncing before switching between the two, and don't save from both at once. Older
+versions of each CSV are in Dropbox's version history.
+
+With only `dropbox_url = "<share link>"` in the secrets, the hosted copy is
+view-only for everyone.
 
 ## Pages
 

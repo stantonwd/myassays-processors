@@ -10,7 +10,10 @@ from myassays_parser import (
     build_sample_output, build_control_output, make_control_plate_id,
     apply_control_expectations, plate_verdict, duplicate_runs, CONTROL_TOLERANCE)
 import records as rec
-from common import REC_DIR, READ_ONLY, RO_HELP, load_db, load_collection, sidebar_data_info
+from common import (RO_HELP, SAVES_TO, commit, read_only, load_db, load_collection,
+                    sidebar_data_info)
+
+READ_ONLY = read_only()
 
 ICON = {"OK": "🟢 OK", "REVIEW": "🟡 Review", "FAIL": "🔴 Fail"}
 
@@ -284,8 +287,9 @@ with st.sidebar:
     if st.button("Save plate to records", type="primary", width="stretch",
                  disabled=blocked, key=f"save_{fid}",
                  help=RO_HELP if READ_ONLY else "Fix the warnings above first." if blocked else
-                 f"Writes to {REC_DIR}"):
-        kept = rec.save_plate(plate_out, assays, ctrl_rec, results, REC_DIR)
+                 f"Writes to {SAVES_TO}"):
+        kept = commit(lambda folder: rec.save_plate(plate_out, assays, ctrl_rec, results,
+                                                    folder))
         st.success(f"Saved {plate_id}: {len(assays)} sample runs, {len(ctrl_rec)} "
                    f"controls, {len(results)} hormone results."
                    + (f" {kept} earlier decision(s) from the Issues page were kept."

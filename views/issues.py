@@ -4,7 +4,9 @@ import pandas as pd
 import streamlit as st
 import records as rec
 from myassays_parser import BINDING_RANGE
-from common import REC_DIR, READ_ONLY, RO_HELP, load_db, load_collection, sidebar_data_info
+from common import RO_HELP, commit, read_only, load_db, load_collection, sidebar_data_info
+
+READ_ONLY = read_only()
 
 RO = dict(disabled=True, help=RO_HELP) if READ_ONLY else {}
 
@@ -142,7 +144,7 @@ def detail(sid: str, h: str):
             for e in errs:
                 st.error(e)
             return
-        rec.save_results([row], REC_DIR)
+        commit(lambda folder: rec.save_results([row], folder))
         done(f"{sid}: saved as {row['result_status']}")
 
     if b[0].button("Save result from ticked reads", type="primary", key=f"s_{h}_{sid}", **RO):
@@ -202,7 +204,7 @@ if view in order:
                         break
                     rows_out.append(row)
                 else:
-                    rec.save_results(rows_out, REC_DIR)
+                    commit(lambda folder: rec.save_results(rows_out, folder))
                     done(f"Saved {len(rows_out)} decisions")
 
 elif view == "Missing pg/g":
@@ -214,7 +216,7 @@ elif view == "Missing pg/g":
                  hide_index=True, width="stretch")
     if collection is not None and st.button(f"Recalculate pg/g from {coll_file.name}", **RO,
                                             type="primary"):
-        n = rec.refresh_pg_g(REC_DIR, collection)
+        n = commit(lambda folder: rec.refresh_pg_g(folder, collection))
         done(f"Recalculated; {n} result(s) gained a pg/g value")
 
 else:  # Decided here
@@ -230,5 +232,6 @@ else:  # Decided here
         r = d.iloc[rows[0]]
         if st.button(f"Reopen {r['sample_id']} ({r['hormone']})", **RO):
             runs_s = rec.runs_of(assays, r["sample_id"], r["hormone"])
-            rec.save_results([rec.auto_result(runs_s, collection)], REC_DIR)
+            commit(lambda folder: rec.save_results([rec.auto_result(runs_s, collection)],
+                                                   folder))
             done(f"{r['sample_id']} reopened")

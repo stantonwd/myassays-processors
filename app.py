@@ -16,6 +16,8 @@ try:
 except Exception:
     n_open = 0
 
+common.sidebar_unlock()
+
 nav = st.navigation([
     st.Page("views/process.py", title="Process plate", icon="🧪", default=True),
     st.Page("views/issues.py", title=f"Issues ({n_open})" if n_open else "Issues",

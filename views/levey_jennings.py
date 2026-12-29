@@ -5,8 +5,10 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import records as rec
-from common import (REC_DIR, SERIES, MUTED, READ_ONLY, RO_HELP, load_db, load_collection,
+from common import (SERIES, MUTED, RO_HELP, commit, read_only, load_db, load_collection,
                     sidebar_data_info)
+
+READ_ONLY = read_only()
 
 RO = dict(disabled=True, help=RO_HELP) if READ_ONLY else {}
 
@@ -129,12 +131,14 @@ for lot in show:
             b = st.columns([1, 1, 4])
             if b[0].button("Accept", type="primary" if not p["keep_yn"] else "secondary",
                            key=f"acc_{p['control_plate_id']}", **RO):
-                rec.set_control_keep(REC_DIR, [p["control_plate_id"]], True, note)
+                commit(lambda folder: rec.set_control_keep(
+                    folder, [p["control_plate_id"]], True, note))
                 ss["lj_ver"] += 1
                 st.rerun()
             if b[1].button("Reject", type="primary" if p["keep_yn"] else "secondary",
                            key=f"rej_{p['control_plate_id']}", **RO):
-                rec.set_control_keep(REC_DIR, [p["control_plate_id"]], False, note)
+                commit(lambda folder: rec.set_control_keep(
+                    folder, [p["control_plate_id"]], False, note))
                 ss["lj_ver"] += 1
                 st.rerun()
 
